@@ -5,11 +5,13 @@ Application web autonome (HTML/JS, sans serveur, fonctionne hors ligne) qui gén
 ## Utilisation
 1. Ouvrir `index.html` dans Chrome, Edge ou Firefox (double-clic suffit).
 2. **Paramètres** : renseigner le(s) centre(s), leur **n° de centre émetteur** et le **code client** de chaque centre chez chaque fournisseur. Vérifier les adresses fournisseurs. Cliquer sur *Enregistrer*.
-3. **Nouveau bon** : choisir centre + fournisseur, cocher le type de demande, cocher la case de chaque élément envoyé (jusqu'à 2 aides auditives, 2 accessoires, 2 écouteurs, 2 embouts), cocher les pannes, ajouter des notes (boutons de notes rapides ou texte libre), puis *Générer le PDF*.
+3. **Nouveau bon** : choisir centre + fournisseur, cocher le type de demande, cocher la case de chaque élément envoyé (jusqu'à 2 aides auditives, 2 accessoires, 2 écouteurs, 2 embouts), cocher les pannes (**une cause est obligatoire pour chaque élément envoyé** : case cochée ou champ « Autre » ; sinon le bon n'est pas généré et le bloc est signalé en rouge), ajouter des notes (boutons de notes rapides ou texte libre), puis *Générer le PDF*.
 
 Le bon tient sur **une seule page A4**, même rempli au maximum (vérifié avec 2 AA à 7 motifs chacune, 2 accessoires, 2 écouteurs, 2 embouts et notes).
 
-Exemple de sortie (bon rempli au maximum) : `docs/exemple-bon-sav.pdf`.
+Exemples : bon rempli au maximum `docs/exemple-bon-sav.pdf`, bon vierge générique `docs/bon-vierge-generique.pdf`.
+
+**Bon vierge** : bouton *Bon vierge (PDF)* en bas du formulaire. Une page A4 à remplir à la main, avec toutes les causes en cases à cocher. Le centre (n° + code-barres) est pré-rempli ; le fournisseur est soit générique (cases des 5 fournisseurs), soit choisi (adresse + code client + code-barres).
 
 ## Contenu du PDF
 - N° de bon unique (`<n° centre>-<AAAAMMJJ>-<séquence>`) en clair + code-barres.
@@ -23,12 +25,12 @@ Exemple de sortie (bon rempli au maximum) : `docs/exemple-bon-sav.pdf`.
 
 Codes-barres : Code 128 (lisible par toute douchette standard).
 
-## Saisie des pannes
-- Aides auditives : 16 motifs (muet, son faible, micro, écouteur, intermittent, grésillements, larsen, surconsommation, charge, Bluetooth, commandes, maintien, étanchéité, casse, programmation, bobine T/app) + autre motif + observations.
-- Accessoires : 8 motifs (charge, appairage, transmission, intermittent, autonomie, bouton/voyant, casse, oxydation) + précisions.
-- Écouteurs : 8 motifs (muet, faible, distorsion, intermittent, câble, connecteur, ancrage/dôme, cérumen/oxydation) + précisions.
-- Embouts : refaire, modifier, maintien, larsen, matériau, évent + observations.
-- Notes rapides en un clic (panne constatée/non reproduite, test coupleur, nettoyage sans effet, appareil de prêt, rappeler avant réparation, urgent…). Listes modifiables dans `js/config.js`.
+## Saisie des pannes (catalogue générique)
+Une cause est obligatoire pour chaque élément envoyé.
+- Aides auditives : 24 causes classées par famille (son, composants, énergie, mécanique, environnement, connectivité, confort) + autre cause + observations.
+- Accessoires : 9 causes. Écouteurs : 9 causes. Embouts : 8 demandes.
+- 17 notes génériques ajoutables en un clic (constat, tests réalisés, contexte, prêt, demandes au fournisseur).
+- Catalogue modifiable dans `js/config.js`.
 
 ## Comportements utiles
 - Fin de garantie calculée automatiquement depuis la date de vente (durée par défaut réglable par fournisseur, 4 ans), modifiable.

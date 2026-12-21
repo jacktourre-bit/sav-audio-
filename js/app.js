@@ -44,6 +44,10 @@
     fSel.innerHTML = CFG.fournisseurs.map((f) => `<option value="${esc(f.id)}">${esc(f.nom)}</option>`).join("");
     if (cv && CFG.centres.some((c) => c.id === cv)) cSel.value = cv;
     if (fv && CFG.fournisseurs.some((f) => f.id === fv)) fSel.value = fv;
+    const vv = $("#viergeFourn").value;
+    $("#viergeFourn").innerHTML = `<option value="">Générique (tous fournisseurs)</option>` +
+      CFG.fournisseurs.map((f) => `<option value="${esc(f.id)}">${esc(f.nom)}</option>`).join("");
+    $("#viergeFourn").value = vv;
     $("#audiosList").innerHTML = (CFG.audioprothesistes || []).map((a) => `<option value="${esc(a)}">`).join("");
   }
 
@@ -55,8 +59,11 @@
   }
 
   function aaBlock(i) {
-    const causes = window.CAUSES_AA.map((c) =>
-      `<label><input type="checkbox" data-cause="${c.id}"> ${esc(c.label)}</label>`).join("");
+    let grp = "";
+    const causes = window.CAUSES_AA.map((c) => {
+      const h = c.groupe && c.groupe !== grp ? `<div class="grp">${esc((grp = c.groupe))}</div>` : "";
+      return h + `<label><input type="checkbox" data-cause="${c.id}"> ${esc(c.label)}</label>`;
+    }).join("");
     return `<div class="item off" data-kind="aa" data-i="${i}">
       <div class="itemhead"><input type="checkbox" data-f="actif"> Aide auditive ${i + 1} <span class="badge" data-badge></span></div>
       <div class="grid4">
@@ -69,9 +76,9 @@
         <label>Type d'énergie<select data-f="energie"><option value="">—</option><option>Rechargeable</option><option>Pile 10</option><option>Pile 312</option><option>Pile 13</option><option>Pile 675</option></select></label>
         <label>Accessoires joints<input data-f="joints" placeholder="ex. écouteur, dôme"></label>
       </div>
-      <div class="causes">${causes}</div>
+      <p class="req">Cause obligatoire : cocher au moins une case ou remplir « Autre ».</p><div class="causes">${causes}</div>
       <div class="grid2">
-        <label>Autre motif<input data-f="causeAutre"></label>
+        <label>Autre cause<input data-f="causeAutre"></label>
         <label>Observations sur cet appareil<input data-f="obs"></label>
       </div>
     </div>`;
@@ -89,8 +96,8 @@
         <label>N° de série<input data-f="ns"></label>
         <label>Fin de garantie<input type="date" data-f="finGarantie"></label>
       </div>
-      <div class="causes">${causeBoxes(window.CAUSES_ACC)}</div>
-      <label>Autre motif / précisions<input data-f="motif"></label>
+      <p class="req">Cause obligatoire : cocher au moins une case ou remplir « Autre ».</p><div class="causes">${causeBoxes(window.CAUSES_ACC)}</div>
+      <label>Autre cause / précisions<input data-f="motif"></label>
     </div>`;
   }
 
@@ -104,8 +111,8 @@
         <label>Longueur<select data-f="longueur"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
         <label>N° de série<input data-f="ns"></label>
       </div>
-      <div class="causes">${causeBoxes(window.CAUSES_ECO)}</div>
-      <label>Autre motif / précisions<input data-f="motif"></label>
+      <p class="req">Cause obligatoire : cocher au moins une case ou remplir « Autre ».</p><div class="causes">${causeBoxes(window.CAUSES_ECO)}</div>
+      <label>Autre cause / précisions<input data-f="motif"></label>
     </div>`;
   }
 
@@ -120,8 +127,8 @@
         <label>Matériau<input data-f="materiau" placeholder="Acrylique, silicone…"></label>
         <label>Évent<input data-f="event" placeholder="ex. 1 mm"></label>
       </div>
-      <div class="causes">${motifs}</div>
-      <label>Observations<input data-f="obs"></label>
+      <p class="req">Cause obligatoire : cocher au moins une case ou remplir « Autre ».</p><div class="causes">${motifs}</div>
+      <label>Autre / observations<input data-f="obs"></label>
     </div>`;
   }
 
@@ -206,6 +213,10 @@
         const a = item.querySelector('[data-f="actif"]');
         if (!a.checked) { a.checked = true; item.classList.remove("off"); }
       }
+      if (item && item.classList.contains("missing")) {
+        const kind = item.dataset.kind, i = Number(item.dataset.i);
+        if (aUneCause(kind, collect()[kind][i])) item.classList.remove("missing");
+      }
       refreshBadges();
       saveDraft();
     });
@@ -222,6 +233,14 @@
     });
 
     $("#bonForm").addEventListener("submit", (e) => { e.preventDefault(); generate(); });
+
+    $("#btnVierge").addEventListener("click", () => {
+      const centre = centreById($("#centre").value);
+      const fid = $("#viergeFourn").value, f = fid ? fournById(fid) : null;
+      window.SavPdf.buildBlank({ centre, fournisseur: f, fournisseurs: CFG.fournisseurs, types: window.TYPES_DEMANDE,
+        causes: window.CAUSES_AA, causesAcc: window.CAUSES_ACC, causesEco: window.CAUSES_ECO, motifsEmbout: window.MOTIFS_EMBOUT })
+        .save(`SAV_bon_vierge${f ? "_" + f.nom.replace(/\s+/g, "") : ""}.pdf`);
+    });
   }
 
   function toggleExigence() {
@@ -307,19 +326,27 @@
     return key + "-" + String(seq[key]).padStart(2, "0");
   }
 
+  // Règle : tout élément envoyé doit avoir au moins une cause (case cochée ou "autre motif" renseigné).
+  const NOMS = { aa: "Aide auditive", acc: "Accessoire", eco: "Écouteur", emb: "Embout" };
+  const aUneCause = (kind, x) => kind === "emb" ? ((x.motifs || []).length > 0 || !!x.obs)
+    : kind === "aa" ? ((x.causes || []).length > 0 || !!x.causeAutre)
+    : ((x.causes || []).length > 0 || !!x.motif);
+
   function validate(d) {
-    const errs = [];
+    const errs = [], sansCause = [];
     const actifs = [...d.aa, ...d.acc, ...d.eco, ...d.emb].filter((x) => x.actif);
     if (!actifs.length) errs.push("Aucun élément à envoyer.");
-    d.aa.forEach((a, i) => {
-      if (!a.actif) return;
-      if (!a.ns) errs.push(`Aide auditive ${i + 1} : n° de série manquant.`);
-      if (!a.causes.length && !a.causeAutre && !a.obs) errs.push(`Aide auditive ${i + 1} : aucun motif indiqué.`);
-    });
-    d.acc.forEach((a, i) => { if (a.actif && !a.causes.length && !a.motif) errs.push(`Accessoire ${i + 1} : aucun motif.`); });
-    d.eco.forEach((a, i) => { if (a.actif && !a.causes.length && !a.motif) errs.push(`Écouteur ${i + 1} : aucun motif.`); });
+    d.aa.forEach((a, i) => { if (a.actif && !a.ns) errs.push(`Aide auditive ${i + 1} : n° de série manquant.`); });
+    ["aa", "acc", "eco", "emb"].forEach((kind) => d[kind].forEach((x, i) => {
+      if (x.actif && !aUneCause(kind, x)) { errs.push(`${NOMS[kind]} ${i + 1} : cause obligatoire.`); sansCause.push([kind, i]); }
+    }));
     if (!d.types.length) errs.push("Type de demande non coché.");
     if (d.types.includes("exigence") && !d.exigence) errs.push("Exigence particulière : préciser laquelle.");
+    // signalement visuel des blocs sans cause
+    $$(".item.missing").forEach((el) => el.classList.remove("missing"));
+    sansCause.forEach(([kind, i]) => $$(`[data-kind="${kind}"]`)[i].classList.add("missing"));
+    const first = $(".item.missing");
+    if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
     return errs;
   }
 

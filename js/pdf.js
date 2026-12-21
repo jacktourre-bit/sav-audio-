@@ -303,5 +303,187 @@
     return doc;
   }
 
-  window.SavPdf = { build };
+  // =====================================================================================
+  // BON VIERGE GÉNÉRIQUE : une page A4 à remplir à la main, toutes les causes en cases à cocher.
+  // centre : pré-rempli (n° + code-barres). fournisseur : optionnel (null = générique).
+  // =====================================================================================
+  function buildBlank(ctx) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const { centre, fournisseur: f, fournisseurs } = ctx;
+    const codeClient = f ? (centre.codesClients || {})[f.id] || "" : "";
+    let y = M;
+
+    const font = (size, style = "normal", color = [0, 0, 0]) => { doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(...color); };
+    const fit = (txt, w) => doc.splitTextToSize(String(txt || ""), w)[0] || "";
+    const box = (x, yy, s = 2.6) => { doc.setDrawColor(60, 60, 60); doc.setLineWidth(0.25); doc.rect(x, yy - s + 0.4, s, s); };
+    // champ à remplir : libellé + ligne pointillée
+    function field(lbl, x, yy, w) {
+      font(6, "normal", GREY); doc.text(lbl.toUpperCase(), x, yy);
+      doc.setLineDashPattern([0.5, 0.8], 0); doc.setDrawColor(150, 156, 164); doc.setLineWidth(0.2);
+      doc.line(x, yy + 4.2, x + w, yy + 4.2);
+      doc.setLineDashPattern([], 0);
+    }
+    function inlineField(lbl, x, yy, w) {
+      font(6, "normal", GREY); doc.text(lbl.toUpperCase(), x, yy);
+      const lw = doc.getTextWidth(lbl.toUpperCase()) + 1.5;
+      doc.setLineDashPattern([0.5, 0.8], 0); doc.setDrawColor(150, 156, 164); doc.setLineWidth(0.2);
+      doc.line(x + lw, yy + 0.3, x + w, yy + 0.3);
+      doc.setLineDashPattern([], 0);
+    }
+    // liste de cases à cocher sur une ou plusieurs lignes, renvoie la hauteur utilisée
+    function checks(labels, x, yy, w, size = 6.6, step = 3.6) {
+      font(size, "normal");
+      let cx = x, cy = yy;
+      labels.forEach((l) => {
+        const lw = doc.getTextWidth(l) + 6;
+        if (cx + lw > x + w) { cx = x; cy += step; }
+        box(cx, cy); doc.text(l, cx + 3.4, cy); cx += lw;
+      });
+      return cy - yy + step;
+    }
+    function drawBarcode(text, x, yy, h, maxW) {
+      const b = barcode(text);
+      doc.addImage(b.data, "PNG", x, yy, Math.min(h * b.ratio, maxW), h);
+    }
+    function sectionTitle(t) {
+      doc.setFillColor(...NAVY); doc.rect(M, y, CW, 5, "F");
+      font(8.5, "bold", [255, 255, 255]); doc.text(t, M + 2, y + 3.6);
+      y += 6.5;
+    }
+
+    // ---------------------------------------------------------------- en-tête
+    font(16, "bold", NAVY); doc.text("BON DE RETOUR SAV", M, y + 6);
+    font(8.5, "normal", GREY); doc.text("Aides auditives, accessoires, écouteurs, embouts", M, y + 10.5);
+    field("N° de bon", PAGE_W - M - 80, y + 2, 40);
+    field("Date d'envoi", PAGE_W - M - 34, y + 2, 34);
+    y += 13.5;
+    doc.setDrawColor(...NAVY); doc.setLineWidth(0.5); doc.line(M, y, PAGE_W - M, y);
+    y += 2.5;
+
+    // ---------------------------------------------------------------- parties
+    const colW = (CW - 4) / 2, boxH = 30;
+    [0, 1].forEach((n) => {
+      const x = M + n * (colW + 4);
+      doc.setFillColor(...LIGHT); doc.setDrawColor(...RULE); doc.setLineWidth(0.2);
+      doc.roundedRect(x, y, colW, boxH, 1.2, 1.2, "FD");
+      font(6, "bold", GREY); doc.text(n ? "DESTINATAIRE (FOURNISSEUR)" : "EXPÉDITEUR (CENTRE ÉMETTEUR)", x + 2.5, y + 3.8);
+      const who = n ? f : centre;
+      if (who) {
+        font(9.5, "bold"); doc.text(fit(who.nom, colW - 5), x + 2.5, y + 7.8);
+        font(7.5, "normal");
+        const lines = n ? [f.service, f.adresse, [f.cp, f.ville].filter(Boolean).join(" ")]
+          : [centre.adresse, [centre.cp, centre.ville].filter(Boolean).join(" "), centre.tel && "Tél. " + centre.tel];
+        lines.filter(Boolean).slice(0, 3).forEach((l, k) => doc.text(fit(l, colW - 5), x + 2.5, y + 11.3 + k * 3.2));
+      } else {
+        // fournisseur générique : cases + lignes adresse
+        checks(fournisseurs.map((ff) => ff.nom), x + 2.5, y + 8.5, colW - 5, 7, 3.8);
+        doc.setLineDashPattern([0.5, 0.8], 0); doc.setDrawColor(150, 156, 164);
+        [16, 20.5].forEach((dy) => doc.line(x + 2.5, y + dy, x + colW - 2.5, y + dy));
+        doc.setLineDashPattern([], 0);
+      }
+      const code = n ? codeClient : centre.numero, by = y + 23;
+      font(6, "normal", GREY); doc.text(n ? "CODE CLIENT" : "N° CENTRE ÉMETTEUR", x + 2.5, by);
+      if (code) {
+        font(11, "bold"); doc.text(fit(code, 36), x + 2.5, by + 5);
+        drawBarcode(code, x + 40, by - 2.2, 7.8, colW - 42.5);
+      } else {
+        doc.setLineDashPattern([0.5, 0.8], 0); doc.setDrawColor(150, 156, 164); doc.line(x + 2.5, by + 5, x + 45, by + 5); doc.setLineDashPattern([], 0);
+      }
+    });
+    y += boxH + 3;
+
+    // ---------------------------------------------------------------- infos + type de demande
+    field("Audioprothésiste", M, y + 2, 42);
+    field("Réf. dossier patient", M, y + 9.5, 42);
+    font(6, "normal", GREY); doc.text("TYPE DE DEMANDE", M + 48, y + 2);
+    const tw = (CW - 48) / 2;
+    ctx.types.forEach((t, k) => {
+      const x = M + 48 + (k % 2) * tw, yy = y + 5.8 + Math.floor(k / 2) * 4;
+      box(x, yy); font(7.3, "normal"); doc.text(fit(t.id === "exigence" ? "Exigence particulière (commercial) : ________" : t.label, tw - 4), x + 3.6, yy);
+    });
+    y += Math.max(14, 5.8 + Math.ceil(ctx.types.length / 2) * 4) + 1.5;
+
+    // ---------------------------------------------------------------- aides auditives
+    sectionTitle("AIDES AUDITIVES");
+    const causeCols = 3, ccw = (colW - 5) / causeCols, crow = 3.3;
+    const nRows = Math.ceil(ctx.causes.length / causeCols);
+    const cardH = 47 + nRows * crow;
+    ["D", "G"].forEach((cote, n) => {
+      const side = SIDE[cote], x = M + n * (colW + 4), y0 = y, xi = x + 2.5, cw = colW - 5;
+      doc.setDrawColor(...side.color); doc.setLineWidth(0.5); doc.rect(x, y0, colW, cardH);
+      doc.setFillColor(...side.color); doc.rect(x, y0, colW, 5.5, "F");
+      font(8.5, "bold", [255, 255, 255]); doc.text(`AIDE AUDITIVE — ${side.label}`, x + 2, y0 + 3.9);
+      let yy = y0 + 9;
+      field("Marque", xi, yy, 26); field("Modèle", xi + 29, yy, cw - 29);
+      yy += 7.5;
+      field("N° de série", xi, yy, 40); field("Date de vente", xi + 43, yy, 20); field("Fin garantie", xi + 66, yy, cw - 66);
+      yy += 8;
+      font(6, "normal", GREY); doc.text("ÉNERGIE", xi, yy);
+      checks(["Rechargeable", "Pile 10", "Pile 312", "Pile 13", "Pile 675"], xi + 12, yy, cw - 12, 6.6);
+      yy += 4;
+      font(6, "normal", GREY); doc.text("GARANTIE", xi, yy);
+      checks(["Sous garantie", "Hors garantie"], xi + 12, yy, cw - 12, 6.6);
+      yy += 4.5;
+      font(6, "bold", GREY); doc.text("CAUSE(S) — OBLIGATOIRE : COCHER AU MOINS UNE CASE OU PRÉCISER « AUTRE »", xi, yy);
+      yy += 3.6;
+      // causes en colonnes (ordre vertical pour garder les familles groupées)
+      ctx.causes.forEach((c, k) => {
+        const col = Math.floor(k / nRows), row = k % nRows;
+        const cx = xi + col * ccw, cy = yy + row * crow;
+        box(cx, cy, 2.4); font(6.4, "normal"); doc.text(fit(c.court || c.label, ccw - 4), cx + 3.2, cy);
+      });
+      yy += nRows * crow + 1.5;
+      inlineField("Autre cause", xi, yy, cw);
+      yy += 5;
+      inlineField("Joints / observations", xi, yy, cw);
+    });
+    y += cardH + 2.5;
+
+    // ---------------------------------------------------------------- tableaux vierges
+    function blankRows(title, n, fieldsDef, causes) {
+      sectionTitle(title);
+      for (let r = 0; r < n; r++) {
+        let x = M + 1;
+        fieldsDef.forEach(([lbl, w, opts]) => {
+          if (opts) { font(6, "normal", GREY); doc.text(lbl.toUpperCase(), x, y + 2.8); checks(opts, x + doc.getTextWidth(lbl.toUpperCase()) + 1.5, y + 2.8, w, 7); }
+          else inlineField(lbl, x, y + 2.8, x + w - 3 - x);
+          x += w;
+        });
+        checks(causes, M + 1, y + 7, CW - 2, 6.4, 3.4);
+        y += 10;
+        doc.setDrawColor(...RULE); doc.setLineWidth(0.2); doc.line(M, y - 1, PAGE_W - M, y - 1);
+      }
+      y += 0.5;
+    }
+    const shortEmb = ctx.motifsEmbout.map((m) => m.replace(/\s*\(.*\)/, ""));
+    blankRows("ACCESSOIRES", 2, [["Désignation", 70], ["Marque", 35], ["N° de série", 50], ["Fin garantie", 35]],
+      ctx.causesAcc.map((c) => c.court || c.label).concat(["Autre : __________"]));
+    blankRows("ÉCOUTEURS", 2, [["Côté", 22, ["D", "G"]], ["Réf. / modèle", 52], ["Puissance", 26], ["Longueur", 24], ["N° de série", 66]],
+      ctx.causesEco.map((c) => c.court || c.label).concat(["Autre : __________"]));
+    blankRows("EMBOUTS", 2, [["Côté", 22, ["D", "G"]], ["Type", 42], ["Matériau", 36], ["Évent", 26], ["Autre / obs.", 64]],
+      shortEmb);
+
+    // ---------------------------------------------------------------- notes + signature
+    sectionTitle("NOTES / REMARQUES DE L'AUDIOPROTHÉSISTE");
+    const nb = SIG_Y - 2.5;
+    doc.setDrawColor(...RULE); doc.setLineWidth(0.2); doc.rect(M, y, CW, nb - y);
+    doc.setLineDashPattern([0.6, 1.2], 0); doc.setDrawColor(170, 176, 184);
+    for (let ly = y + 6; ly < nb - 1.5; ly += 6) doc.line(M + 2, ly, PAGE_W - M - 2, ly);
+    doc.setLineDashPattern([], 0);
+
+    doc.setDrawColor(...RULE); doc.setLineWidth(0.2);
+    doc.rect(M, SIG_Y, colW, SIG_H); doc.rect(M + colW + 4, SIG_Y, colW, SIG_H);
+    font(6, "bold", GREY);
+    doc.text("CACHET ET SIGNATURE DU CENTRE", M + 2, SIG_Y + 3.3);
+    doc.text("CADRE RÉSERVÉ AU FOURNISSEUR (n° dossier SAV / réception)", M + colW + 6, SIG_Y + 3.3);
+
+    doc.setDrawColor(...RULE); doc.line(M, FOOT_Y - 3, PAGE_W - M, FOOT_Y - 3);
+    font(6.5, "normal", GREY);
+    doc.text(`Bon vierge — ${centre.nom} (n° ${centre.numero})${f ? " > " + f.nom + " (client " + (codeClient || "?") + ")" : ""}`, M, FOOT_Y);
+    doc.setProperties({ title: "Bon SAV vierge", creator: "sav-audio" });
+    return doc;
+  }
+
+  window.SavPdf = { build, buildBlank };
 })();
