@@ -1,0 +1,55 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2733; background: #f2f4f7; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 20px; background: #16324f; color: #fff; flex-wrap: wrap; }
+.topbar h1 { font-size: 18px; margin: 0; }
+.tab { background: transparent; border: 1px solid #ffffff55; color: #fff; padding: 6px 14px; border-radius: 6px; cursor: pointer; margin-left: 4px; }
+.tab.active { background: #fff; color: #16324f; }
+main { max-width: 1150px; margin: 0 auto; padding: 16px; }
+.panel { display: none; }
+.panel.active { display: block; }
+.card { background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+.card h2 { font-size: 15px; margin: 0 0 10px; color: #16324f; }
+.card h2 small, label small { font-weight: normal; color: #6b7785; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 12px; }
+.grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 12px; }
+@media (max-width: 800px) { .grid2, .grid3, .grid4, .grid5 { grid-template-columns: 1fr; } }
+label { display: flex; flex-direction: column; gap: 3px; font-weight: 600; font-size: 12px; color: #3a4757; }
+input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid #c3ccd6; border-radius: 5px; background: #fff; width: 100%; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #3d7bd955; border-color: #3d7bd9; }
+textarea { resize: vertical; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.checks label { flex-direction: row; align-items: center; font-weight: normal; font-size: 13px; color: #1d2733; gap: 6px; }
+.checks input { width: auto; }
+.causes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 12px; margin: 8px 0; }
+@media (max-width: 800px) { .causes { grid-template-columns: 1fr 1fr; } }
+.causes label { flex-direction: row; align-items: center; font-weight: normal; font-size: 13px; color: #1d2733; gap: 6px; }
+.causes input { width: auto; }
+.item { border: 1px dashed #c3ccd6; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+.item.off > :not(.itemhead) { display: none; }
+.itemhead { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #16324f; margin-bottom: 6px; }
+.itemhead input { width: auto; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+.badge.ok { background: #dff3e4; color: #1e6b34; }
+.badge.ko { background: #fde2e1; color: #9b1c1c; }
+.info { font-size: 12px; color: #3a4757; background: #f5f8fb; border-radius: 6px; padding: 6px 8px; align-self: end; }
+.info.warn { background: #fff4e0; color: #8a5300; }
+.actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 8px; }
+button, .filebtn { font: inherit; padding: 8px 16px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+.primary { background: #16324f; color: #fff; }
+.primary:hover { background: #224b75; }
+.secondary { background: #fff; border-color: #c3ccd6; color: #1d2733; }
+.secondary:hover { background: #f0f3f6; }
+.filebtn { display: inline-flex; flex-direction: row; font-weight: normal; font-size: 14px; }
+.filebtn input { display: none; }
+.msg { text-align: right; min-height: 1.4em; font-weight: 600; }
+.msg.err { color: #b42318; }
+.msg.ok { color: #1e6b34; }
+.histo { width: 100%; border-collapse: collapse; font-size: 13px; }
+.histo th, .histo td { text-align: left; padding: 6px; border-bottom: 1px solid #e4e8ed; }
+.histo button { padding: 4px 10px; font-size: 12px; }
+.cfgblock { border: 1px solid #e4e8ed; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+.cfgblock h3 { margin: 0 0 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+.cfgblock h3 button { padding: 3px 10px; font-size: 12px; }
+.span2 { grid-column: span 2; }
