@@ -11,12 +11,12 @@ Le bon tient sur **une seule page A4**, même rempli au maximum (vérifié avec 
 
 Exemples : bon rempli au maximum `docs/exemple-bon-sav.pdf`, bon vierge générique `docs/bon-vierge-generique.pdf`.
 
-**Bon vierge** : bouton *Bon vierge (PDF)* en bas du formulaire. Une page A4 à remplir à la main, avec toutes les causes en cases à cocher. Le centre (n° + code-barres) est pré-rempli ; le fournisseur est soit générique (cases des 5 fournisseurs), soit choisi (adresse + code client + code-barres).
+**Bon vierge** : bouton *Bon vierge (PDF)* en bas du formulaire. Une page A4 à remplir à la main, avec toutes les causes en cases à cocher. Le centre (n° + code-barres) est pré-rempli ; le fournisseur est soit générique (cases des 5 fournisseurs), soit choisi (adresse + code client).
 
 ## Contenu du PDF
 - N° de bon unique (`<n° centre>-<AAAAMMJJ>-<séquence>`) en clair + code-barres.
 - Expéditeur : centre, **n° centre émetteur en clair + code-barres**.
-- Destinataire : fournisseur, **code client en clair + code-barres**.
+- Destinataire : fournisseur, **code client en clair** (sans code-barres).
 - Par aide auditive : côté (rouge = droite, bleu = gauche), marque, modèle, énergie, **n° de série en clair + code-barres**, date de vente, fin de garantie, badge *Sous / Hors garantie*, motifs cochés.
 - Accessoires, écouteurs, embouts en tableaux avec motifs cochés (n° de série en code-barres si présent).
 - Type de demande : sous garantie, hors garantie avec/sans devis, contrôle, refabrication coque, **exigence particulière vue avec l'équipe commerciale** (texte précisé imprimé sur le bon).
