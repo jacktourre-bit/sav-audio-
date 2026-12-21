@@ -78,7 +78,7 @@
 
     // ================================================================ EXPÉDITEUR / DESTINATAIRE
     const colW = (CW - 4) / 2, boxH = 31;
-    function partyBox(x, title, lines, codeLabel, code) {
+    function partyBox(x, title, lines, codeLabel, code, withBarcode) {
       doc.setFillColor(...LIGHT); doc.setDrawColor(...RULE); doc.setLineWidth(0.2);
       doc.roundedRect(x, y, colW, boxH, 1.2, 1.2, "FD");
       font(6, "bold", GREY); doc.text(title, x + 2.5, y + 3.8);
@@ -88,11 +88,11 @@
       const by = y + 22.8;
       font(6, "normal", GREY); doc.text(codeLabel, x + 2.5, by);
       font(11, "bold", code ? [0, 0, 0] : [180, 35, 24]); doc.text(fit(code || "NON RENSEIGNÉ", 36), x + 2.5, by + 5);
-      if (code) drawBarcode(code, x + 40, by - 2.2, 8.5, colW - 42.5);
+      if (code && withBarcode) drawBarcode(code, x + 40, by - 2.2, 8.5, colW - 42.5);
     }
     partyBox(M, "EXPÉDITEUR (CENTRE ÉMETTEUR)",
       [centre.nom, centre.adresse, [centre.cp, centre.ville].filter(Boolean).join(" "), [centre.tel && "Tél. " + centre.tel, centre.email].filter(Boolean).join(" — ")],
-      "N° CENTRE ÉMETTEUR", centre.numero);
+      "N° CENTRE ÉMETTEUR", centre.numero, true);
     partyBox(M + colW + 4, "DESTINATAIRE (FOURNISSEUR)",
       [f.nom, f.service, f.adresse, [f.cp, f.ville].filter(Boolean).join(" "), [f.tel && "Tél. " + f.tel, f.email].filter(Boolean).join(" — ")],
       "CODE CLIENT", codeClient);
@@ -387,7 +387,7 @@
       font(6, "normal", GREY); doc.text(n ? "CODE CLIENT" : "N° CENTRE ÉMETTEUR", x + 2.5, by);
       if (code) {
         font(11, "bold"); doc.text(fit(code, 36), x + 2.5, by + 5);
-        drawBarcode(code, x + 40, by - 2.2, 7.8, colW - 42.5);
+        if (!n) drawBarcode(code, x + 40, by - 2.2, 7.8, colW - 42.5);
       } else {
         doc.setLineDashPattern([0.5, 0.8], 0); doc.setDrawColor(150, 156, 164); doc.line(x + 2.5, by + 5, x + 45, by + 5); doc.setLineDashPattern([], 0);
       }
