@@ -53,3 +53,7 @@ button, .filebtn { font: inherit; padding: 8px 16px; border-radius: 6px; cursor:
 .cfgblock h3 { margin: 0 0 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
 .cfgblock h3 button { padding: 3px 10px; font-size: 12px; }
 .span2 { grid-column: span 2; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chip { padding: 4px 10px; font-size: 12px; border-radius: 14px; background: #eef3f9; border: 1px solid #c9d6e6; color: #16324f; }
+.chip:hover { background: #dce7f4; }
+.grid2 .causes { grid-template-columns: 1fr 1fr; }

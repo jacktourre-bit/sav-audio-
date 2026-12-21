@@ -43,6 +43,9 @@
     <div class="card">
       <h2>Type de demande</h2>
       <div class="checks" id="typesDemande"></div>
+      <label id="exigenceWrap" style="margin-top:8px">Exigence particulière convenue avec l'équipe commerciale
+        <input id="exigence" maxlength="160" placeholder="ex. échange accordé par M. X le 12/12, geste commercial, remplacement à neuf…">
+      </label>
     </div>
 
     <div class="card">
@@ -67,8 +70,9 @@
     </div>
 
     <div class="card">
-      <h2>Remarques de l'audioprothésiste</h2>
-      <textarea id="remarques" rows="4" placeholder="Contexte, tests réalisés, conditions d'apparition, réglages…"></textarea>
+      <h2>Notes / remarques de l'audioprothésiste</h2>
+      <div class="chips" id="notesRapides"></div>
+      <textarea id="remarques" rows="6" placeholder="Contexte, tests réalisés, conditions d'apparition, réglages…"></textarea>
     </div>
 
     <div class="actions">

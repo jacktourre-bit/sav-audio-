@@ -50,6 +50,8 @@
   function buildTypes() {
     $("#typesDemande").innerHTML = window.TYPES_DEMANDE.map((t) =>
       `<label><input type="checkbox" name="type" value="${t.id}"> ${esc(t.label)}</label>`).join("");
+    $("#notesRapides").innerHTML = window.NOTES_RAPIDES.map((n, k) =>
+      `<button type="button" class="chip" data-note="${k}">+ ${esc(n)}</button>`).join("");
   }
 
   function aaBlock(i) {
@@ -75,6 +77,9 @@
     </div>`;
   }
 
+  const causeBoxes = (list) => list.map((c) =>
+    `<label><input type="checkbox" data-cause="${c.id}"> ${esc(c.label)}</label>`).join("");
+
   function accBlock(i) {
     return `<div class="item off" data-kind="acc" data-i="${i}">
       <div class="itemhead"><input type="checkbox" data-f="actif"> Accessoire ${i + 1}</div>
@@ -83,8 +88,9 @@
         <label>Marque<select data-f="marque"></select></label>
         <label>N° de série<input data-f="ns"></label>
         <label>Fin de garantie<input type="date" data-f="finGarantie"></label>
-        <label class="span2">Motif<input data-f="motif"></label>
       </div>
+      <div class="causes">${causeBoxes(window.CAUSES_ACC)}</div>
+      <label>Autre motif / précisions<input data-f="motif"></label>
     </div>`;
   }
 
@@ -97,8 +103,9 @@
         <label>Puissance<select data-f="puissance"><option value="">—</option><option>S</option><option>M</option><option>P</option><option>HP</option><option>UP</option></select></label>
         <label>Longueur<select data-f="longueur"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
         <label>N° de série<input data-f="ns"></label>
-        <label>Motif<input data-f="motif" placeholder="Muet, faible, crachotements, casse…"></label>
       </div>
+      <div class="causes">${causeBoxes(window.CAUSES_ECO)}</div>
+      <label>Autre motif / précisions<input data-f="motif"></label>
     </div>`;
   }
 
@@ -173,6 +180,17 @@
     $("#fournisseur").addEventListener("change", () => { fillMarques(); updateInfo(); saveDraft(); });
     $("#centre").addEventListener("change", () => { updateInfo(); saveDraft(); });
     $("#dateEnvoi").addEventListener("change", refreshBadges);
+    $("#typesDemande").addEventListener("change", toggleExigence);
+    $("#exigence").addEventListener("input", () => {
+      if ($("#exigence").value.trim()) $('[name="type"][value="exigence"]').checked = true;
+    });
+    $("#notesRapides").addEventListener("click", (e) => {
+      const k = e.target.dataset.note; if (k == null) return;
+      const ta = $("#remarques"), n = window.NOTES_RAPIDES[Number(k)];
+      if (ta.value.includes(n)) return;
+      ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + n;
+      saveDraft();
+    });
 
     $("#bonForm").addEventListener("change", (e) => {
       const t = e.target;
@@ -183,7 +201,8 @@
         if (t.value) fin.value = addYears(t.value, fournById($("#fournisseur").value).garantieAns);
       }
       // Saisie d'un champ => active automatiquement le bloc
-      if (item && t.dataset.f && t.dataset.f !== "actif" && t.value && !["cote"].includes(t.dataset.f)) {
+      const filled = (t.dataset.f && t.dataset.f !== "actif" && t.value && t.dataset.f !== "cote") || ((t.dataset.cause || t.dataset.motif) && t.checked);
+      if (item && filled) {
         const a = item.querySelector('[data-f="actif"]');
         if (!a.checked) { a.checked = true; item.classList.remove("off"); }
       }
@@ -205,6 +224,11 @@
     $("#bonForm").addEventListener("submit", (e) => { e.preventDefault(); generate(); });
   }
 
+  function toggleExigence() {
+    const on = $('[name="type"][value="exigence"]').checked || !!$("#exigence").value.trim();
+    $("#exigenceWrap").style.display = on ? "" : "none";
+  }
+
   function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
   // ---------------------------------------------------------------- collect / restore
@@ -212,7 +236,7 @@
     const items = (kind) => $$(`[data-kind="${kind}"]`).map((el) => {
       const o = {};
       $$("[data-f]", el).forEach((f) => { o[f.dataset.f] = f.type === "checkbox" ? f.checked : f.value.trim(); });
-      if (kind === "aa") o.causes = $$("[data-cause]", el).filter((c) => c.checked).map((c) => c.dataset.cause);
+      if (kind !== "emb") o.causes = $$("[data-cause]", el).filter((c) => c.checked).map((c) => c.dataset.cause);
       if (kind === "emb") o.motifs = $$("[data-motif]", el).filter((c) => c.checked).map((c) => Number(c.dataset.motif));
       return o;
     });
@@ -223,6 +247,7 @@
       refPatient: $("#refPatient").value.trim(),
       dateEnvoi: $("#dateEnvoi").value,
       types: $$('[name="type"]').filter((c) => c.checked).map((c) => c.value),
+      exigence: $("#exigence").value.trim(),
       remarques: $("#remarques").value.trim(),
       aa: items("aa"), acc: items("acc"), eco: items("eco"), emb: items("emb")
     };
@@ -237,6 +262,8 @@
     $("#refPatient").value = d.refPatient || "";
     $("#dateEnvoi").value = d.dateEnvoi || today();
     $("#remarques").value = d.remarques || "";
+    $("#exigence").value = d.exigence || "";
+    toggleExigence();
     $$('[name="type"]').forEach((c) => (c.checked = (d.types || []).includes(c.value)));
     ["aa", "acc", "eco", "emb"].forEach((kind) => {
       $$(`[data-kind="${kind}"]`).forEach((el, i) => {
@@ -250,7 +277,7 @@
             f.value = o[f.dataset.f];
           }
         });
-        if (kind === "aa") $$("[data-cause]", el).forEach((c) => (c.checked = (o.causes || []).includes(c.dataset.cause)));
+        if (kind !== "emb") $$("[data-cause]", el).forEach((c) => (c.checked = (o.causes || []).includes(c.dataset.cause)));
         if (kind === "emb") $$("[data-motif]", el).forEach((c) => (c.checked = (o.motifs || []).includes(Number(c.dataset.motif))));
         el.classList.toggle("off", !o.actif);
       });
@@ -289,7 +316,10 @@
       if (!a.ns) errs.push(`Aide auditive ${i + 1} : n° de série manquant.`);
       if (!a.causes.length && !a.causeAutre && !a.obs) errs.push(`Aide auditive ${i + 1} : aucun motif indiqué.`);
     });
+    d.acc.forEach((a, i) => { if (a.actif && !a.causes.length && !a.motif) errs.push(`Accessoire ${i + 1} : aucun motif.`); });
+    d.eco.forEach((a, i) => { if (a.actif && !a.causes.length && !a.motif) errs.push(`Écouteur ${i + 1} : aucun motif.`); });
     if (!d.types.length) errs.push("Type de demande non coché.");
+    if (d.types.includes("exigence") && !d.exigence) errs.push("Exigence particulière : préciser laquelle.");
     return errs;
   }
 
@@ -300,7 +330,7 @@
     const centre = centreById(d.centreId), fourn = fournById(d.fournisseurId);
     d.numero = nextNumero(centre, d.dateEnvoi || today());
     try {
-      const doc = window.SavPdf.build(d, { centre, fournisseur: fourn, causes: window.CAUSES_AA, types: window.TYPES_DEMANDE, motifsEmbout: window.MOTIFS_EMBOUT });
+      const doc = window.SavPdf.build(d, { centre, fournisseur: fourn, causes: window.CAUSES_AA, causesAcc: window.CAUSES_ACC, causesEco: window.CAUSES_ECO, types: window.TYPES_DEMANDE, motifsEmbout: window.MOTIFS_EMBOUT });
       const fname = `SAV_${fourn.nom.replace(/\s+/g, "")}_${d.numero}.pdf`;
       doc.save(fname);
       addHisto(d, centre, fourn);
@@ -347,7 +377,7 @@
     } else if (e.target.dataset.pdf != null) {
       const d = h[Number(e.target.dataset.pdf)];
       const centre = centreById(d.centreId), fourn = fournById(d.fournisseurId);
-      window.SavPdf.build(d, { centre, fournisseur: fourn, causes: window.CAUSES_AA, types: window.TYPES_DEMANDE, motifsEmbout: window.MOTIFS_EMBOUT })
+      window.SavPdf.build(d, { centre, fournisseur: fourn, causes: window.CAUSES_AA, causesAcc: window.CAUSES_ACC, causesEco: window.CAUSES_ECO, types: window.TYPES_DEMANDE, motifsEmbout: window.MOTIFS_EMBOUT })
         .save(`SAV_${fourn.nom.replace(/\s+/g, "")}_${d.numero}.pdf`);
     }
   });

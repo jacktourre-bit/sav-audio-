@@ -66,9 +66,48 @@ window.TYPES_DEMANDE = [
   { id: "garantie", label: "Réparation sous garantie" },
   { id: "devis",    label: "Hors garantie : devis préalable" },
   { id: "hg_ok",    label: "Hors garantie : réparer sans devis" },
-  { id: "echange",  label: "Échange standard" },
+  { id: "exigence", label: "Exigence particulière (vue avec le commercial)" },
   { id: "controle", label: "Contrôle / expertise" },
   { id: "refab",    label: "Refabrication coque (intra)" }
 ];
 
 window.MOTIFS_EMBOUT = ["Refaire (perte / casse)", "Modifier (blessure / inconfort)", "Mauvais maintien", "Larsen", "Changer matériau", "Ajouter / modifier évent"];
+
+// Motifs accessoires (chargeur, TV, télécommande, micro déporté…)
+window.CAUSES_ACC = [
+  { id: "charge",    label: "Ne charge plus / charge partielle" },
+  { id: "appairage", label: "Appairage / connexion impossible" },
+  { id: "son",       label: "Pas de son / transmission coupée" },
+  { id: "intermit",  label: "Fonctionnement intermittent" },
+  { id: "autonomie", label: "Autonomie insuffisante" },
+  { id: "bouton",    label: "Bouton / voyant défectueux" },
+  { id: "casse",     label: "Casse / choc" },
+  { id: "oxydation", label: "Oxydation / humidité" }
+];
+
+// Motifs écouteurs
+window.CAUSES_ECO = [
+  { id: "muet",      label: "Muet" },
+  { id: "faible",    label: "Son faible" },
+  { id: "distorsion",label: "Grésillements / distorsion" },
+  { id: "intermit",  label: "Intermittent" },
+  { id: "cable",     label: "Câble abîmé / coupé" },
+  { id: "connecteur",label: "Connecteur abîmé" },
+  { id: "ancrage",   label: "Ancrage / dôme cassé" },
+  { id: "cerumen",   label: "Bouché cérumen / oxydé" }
+];
+
+// Notes rapides (ajoutées en un clic dans les remarques)
+window.NOTES_RAPIDES = [
+  "Panne constatée au centre.",
+  "Panne signalée par le patient, non reproduite au centre.",
+  "Testé au coupleur : gain insuffisant.",
+  "Nettoyage + changement filtres / pare-cérumen sans effet.",
+  "Testé avec pile / batterie neuve.",
+  "Testé avec un autre écouteur : panne persistante.",
+  "Exposition à l'humidité / à l'eau signalée.",
+  "Chute signalée par le patient.",
+  "Appareil de prêt remis au patient.",
+  "Merci de rappeler le centre avant toute réparation.",
+  "Retour urgent souhaité."
+];
