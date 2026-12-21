@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bons SAV aides auditives</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>Bons SAV aides auditives</h1>
+  <nav>
+    <button data-tab="bon" class="tab active">Nouveau bon</button>
+    <button data-tab="historique" class="tab">Historique</button>
+    <button data-tab="parametres" class="tab">Paramètres</button>
+  </nav>
+</header>
+
+<main>
+<!-- ================= NOUVEAU BON ================= -->
+<section id="tab-bon" class="panel active">
+  <form id="bonForm" autocomplete="off">
+    <div class="card grid3">
+      <label>Centre émetteur
+        <select id="centre" required></select>
+      </label>
+      <label>Fournisseur
+        <select id="fournisseur" required></select>
+      </label>
+      <label>Audioprothésiste
+        <input id="audio" list="audiosList" placeholder="Nom">
+        <datalist id="audiosList"></datalist>
+      </label>
+      <label>Réf. dossier patient <small>(initiales / n° dossier)</small>
+        <input id="refPatient" maxlength="30">
+      </label>
+      <label>Date d'envoi
+        <input id="dateEnvoi" type="date" required>
+      </label>
+      <div class="info" id="infoCodes"></div>
+    </div>
+
+    <div class="card">
+      <h2>Type de demande</h2>
+      <div class="checks" id="typesDemande"></div>
+    </div>
+
+    <div class="card">
+      <h2>Aides auditives <small>(max 2)</small></h2>
+      <div id="aaList"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Accessoires <small>(max 2)</small></h2>
+        <div id="accList"></div>
+      </div>
+      <div class="card">
+        <h2>Écouteurs <small>(max 2)</small></h2>
+        <div id="ecoList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Embouts <small>(max 2)</small></h2>
+      <div id="embList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Remarques de l'audioprothésiste</h2>
+      <textarea id="remarques" rows="4" placeholder="Contexte, tests réalisés, conditions d'apparition, réglages…"></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="btnReset" class="secondary">Vider le formulaire</button>
+      <button type="submit" class="primary">Générer le PDF</button>
+    </div>
+    <p class="msg" id="formMsg"></p>
+  </form>
+</section>
+
+<!-- ================= HISTORIQUE ================= -->
+<section id="tab-historique" class="panel">
+  <div class="card">
+    <h2>Derniers bons générés <small>(stockés sur ce poste uniquement)</small></h2>
+    <table class="histo">
+      <thead><tr><th>N° bon</th><th>Date</th><th>Centre</th><th>Fournisseur</th><th>Contenu</th><th></th></tr></thead>
+      <tbody id="histoBody"></tbody>
+    </table>
+    <div class="actions"><button type="button" id="btnClearHisto" class="secondary">Effacer l'historique</button></div>
+  </div>
+</section>
+
+<!-- ================= PARAMÈTRES ================= -->
+<section id="tab-parametres" class="panel">
+  <div class="card">
+    <h2>Centres <small>(n° centre émetteur + codes clients par fournisseur)</small></h2>
+    <div id="cfgCentres"></div>
+    <button type="button" id="btnAddCentre" class="secondary">+ Ajouter un centre</button>
+  </div>
+  <div class="card">
+    <h2>Fournisseurs</h2>
+    <div id="cfgFournisseurs"></div>
+  </div>
+  <div class="card">
+    <h2>Audioprothésistes</h2>
+    <label>Un nom par ligne<textarea id="cfgAudios" rows="3"></textarea></label>
+  </div>
+  <div class="actions">
+    <button type="button" id="btnExport" class="secondary">Exporter la config (JSON)</button>
+    <label class="filebtn secondary">Importer une config<input type="file" id="fileImport" accept="application/json"></label>
+    <button type="button" id="btnResetCfg" class="secondary">Revenir aux valeurs par défaut</button>
+    <button type="button" id="btnSaveCfg" class="primary">Enregistrer</button>
+  </div>
+  <p class="msg" id="cfgMsg"></p>
+</section>
+</main>
+
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/JsBarcode.code128.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
