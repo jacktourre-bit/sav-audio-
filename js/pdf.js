@@ -7,7 +7,7 @@
   const NAVY = [22, 50, 79], GREY = [110, 119, 133], LIGHT = [242, 245, 248], RULE = [200, 206, 214];
   const SIDE = { D: { label: "OREILLE DROITE", short: "Droit", color: [200, 35, 35] }, G: { label: "OREILLE GAUCHE", short: "Gauche", color: [30, 90, 200] } };
   const FOOT_Y = PAGE_H - 7;          // pied de page
-  const SIG_H = 13;                    // cadres signature
+  const SIG_H = 11;                    // cadres signature
   const SIG_Y = FOOT_Y - 4 - SIG_H;    // haut des cadres signature
 
   function fmtDate(iso) {
@@ -72,20 +72,20 @@
     doc.text(`Date d'envoi : ${fmtDate(d.dateEnvoi)}`, PAGE_W - M, y + 1.5, { align: "right" });
     font(11, "bold"); doc.text(d.numero, rx, y + 6);
     drawBarcode(d.numero, rx, y + 7.3, 6.5, 58);
-    y += 15.5;
+    y += 14.5;
     line(M, y, PAGE_W - M, y, NAVY, 0.5);
     y += 2.5;
 
     // ================================================================ EXPÉDITEUR / DESTINATAIRE
-    const colW = (CW - 4) / 2, boxH = 33;
+    const colW = (CW - 4) / 2, boxH = 31;
     function partyBox(x, title, lines, codeLabel, code) {
       doc.setFillColor(...LIGHT); doc.setDrawColor(...RULE); doc.setLineWidth(0.2);
       doc.roundedRect(x, y, colW, boxH, 1.2, 1.2, "FD");
       font(6, "bold", GREY); doc.text(title, x + 2.5, y + 3.8);
       font(9.5, "bold"); doc.text(fit(lines[0], colW - 5), x + 2.5, y + 7.8);
       font(7.5, "normal");
-      lines.slice(1).filter(Boolean).slice(0, 4).forEach((l, k) => doc.text(fit(l, colW - 5), x + 2.5, y + 11.3 + k * 3.2));
-      const by = y + 24.6;
+      lines.slice(1).filter(Boolean).slice(0, 4).forEach((l, k) => doc.text(fit(l, colW - 5), x + 2.5, y + 10.9 + k * 2.95));
+      const by = y + 22.8;
       font(6, "normal", GREY); doc.text(codeLabel, x + 2.5, by);
       font(11, "bold", code ? [0, 0, 0] : [180, 35, 24]); doc.text(fit(code || "NON RENSEIGNÉ", 36), x + 2.5, by + 5);
       if (code) drawBarcode(code, x + 40, by - 2.2, 8.5, colW - 42.5);
@@ -104,12 +104,12 @@
     const tx = M + 48, tw = (CW - 48) / 2;
     font(6, "normal", GREY); doc.text("TYPE DE DEMANDE", tx, y + 2);
     ctx.types.forEach((t, k) => {
-      const x = tx + (k % 2) * tw, yy = y + 5.8 + Math.floor(k / 2) * 4;
+      const x = tx + (k % 2) * tw, yy = y + 5.6 + Math.floor(k / 2) * 3.7;
       const on = d.types.includes(t.id);
       checkbox(x, yy, on, 2.8);
       font(7.5, on ? "bold" : "normal"); doc.text(fit(t.label, tw - 5), x + 4, yy);
     });
-    y += Math.max(14, 5.8 + Math.ceil(ctx.types.length / 2) * 4);
+    y += Math.max(13.5, 5.6 + Math.ceil(ctx.types.length / 2) * 3.7);
     if (d.types.includes("exigence") && d.exigence) {
       font(7.5, "bold", [150, 70, 0]);
       const ex = doc.splitTextToSize("Exigence particulière (vue avec le commercial) : " + d.exigence, CW - 48).slice(0, 2);
@@ -131,7 +131,7 @@
         if (a.obs) extra.push(...doc.splitTextToSize("Obs. : " + a.obs, colW - 8).slice(0, 3));
         return { a, causes, extra };
       });
-      const hOf = (c) => 33 + Math.max(1, c.causes.length) * 3.6 + c.extra.length * 3.3 + 1.5;
+      const hOf = (c) => 37.7 + Math.max(1, c.causes.length) * 3.4 + c.extra.length * 3.1 + 1.5;
       const h = Math.max(...cards.map(hOf));
 
       cards.forEach((c, n) => {
@@ -159,10 +159,11 @@
         lv("Date de vente", fmtDate(a.dateVente), xi + 30, yy, 26, 8.5);
         lv("Fin de garantie", fmtDate(a.finGarantie), xi + 58, yy, 26, 8.5);
         yy += 7.5;
-        font(6, "normal", GREY); doc.text("N° DE SÉRIE", xi, yy);
-        font(10.5, "bold"); doc.text(fit(a.ns, 34), xi, yy + 4.3);
-        if (a.ns) drawBarcode(a.ns, xi + 36, yy - 2.2, 8, cw - 36);
-        yy += 8.5;
+        // n° de série en entier sur sa ligne, code-barres pleine largeur dessous (lisible même pour un n° long)
+        font(6, "normal", GREY); doc.text("N° DE SÉRIE", xi, yy + 1.2);
+        font(10.5, "bold"); doc.text(fit(a.ns, cw - 16), xi + 15, yy + 1.5);
+        if (a.ns) drawBarcode(a.ns, xi, yy + 2.8, 7.5, cw);
+        yy += 13.2;
         font(6, "normal", GREY); doc.text("MOTIF(S) DE RETOUR", xi, yy);
         yy += 3.6;
         font(8, "bold");
@@ -170,10 +171,10 @@
         c.causes.forEach((t) => {
           doc.setFillColor(...side.color); doc.circle(xi + 0.8, yy - 1, 0.7, "F");
           doc.text(fit(t, cw - 4), xi + 3, yy);
-          yy += 3.6;
+          yy += 3.4;
         });
         font(7.5, "normal");
-        c.extra.forEach((l) => { doc.text(l, xi, yy); yy += 3.3; });
+        c.extra.forEach((l) => { doc.text(l, xi, yy); yy += 3.1; });
       });
       y += h + 2.5;
     }
